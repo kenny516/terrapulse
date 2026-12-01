@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [-180, -90, 180, 90],
+  "features": [
+    {
+      "type": "Feature",
+      "bbox": [41, -18, 41, -18],
+      "geometry": { "type": "Point", "coordinates": [41, -18] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1009001,
+        "episodeid": 12,
+        "eventname": "TESTA-26",
+        "glide": "",
+        "name": "Tropical Cyclone TESTA-26",
+        "description": "Tropical Cyclone TESTA-26",
+        "htmldescription": "Red Tropical Cyclone TESTA-26 (synthetic test data)",
+        "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Red/TC.png",
+        "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Red/TC.png",
+        "url": {
+          "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=1009001&episodeid=12",
+          "report": "https://www.gdacs.org/report.aspx?eventid=1009001&episodeid=12&eventtype=TC",
+          "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=TC&eventid=1009001"
+        },
+        "alertlevel": "Red",
+        "alertscore": 3,
+        "episodealertlevel": "Red",
+        "episodealertscore": 3.0,
+        "istemporary": "false",
+        "iscurrent": "true",
+        "country": "Mozambique, Madagascar",
+        "fromdate": "2026-11-28T00:00:00",
+        "todate": "2026-12-01T12:00:00",
+        "datemodified": "2026-12-01T12:05:00",
+        "iso3": "MOZ",
+        "source": "JTWC",
+        "sourceid": "",
+        "polygonlabel": "Centroid",
+        "Class": "Point_Centroid",
+        "countryonland": "",
+        "affectedcountries": [
+          { "iso2": "MZ", "iso3": "MOZ", "countryname": "Mozambique" },
+          { "iso2": "MG", "iso3": "MDG", "countryname": "Madagascar" }
+        ],
+        "severitydata": {
+          "severity": 185.2,
+          "severitytext": "Hurricane/Typhoon > 74 mph (maximum wind speed of 185 km/h)",
+          "severityunit": "km/h"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [101.6, -4.6] },
+      "properties": {
+        "eventtype": "EQ",
+        "eventid": 1509002,
+        "episodeid": 1,
+        "name": "Earthquake in Indonesia",
+        "alertlevel": "Orange",
+        "alertscore": 2,
+        "iscurrent": "false",
+        "fromdate": "2026-12-01T11:53:20",
+        "todate": "2026-12-01T11:53:20",
+        "datemodified": "2026-12-01T13:00:00",
+        "iso3": "IDN",
+        "affectedcountries": [{ "iso2": "ID", "iso3": "IDN", "countryname": "Indonesia" }],
+        "severitydata": {
+          "severity": 6.8,
+          "severitytext": "Magnitude 6.8M, Depth:35.2km",
+          "severityunit": "M"
+        },
+        "url": {
+          "report": "https://www.gdacs.org/report.aspx?eventid=1509002&episodeid=1&eventtype=EQ"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [3.0, 13.0] },
+      "properties": {
+        "eventtype": "FL",
+        "eventid": 1109003,
+        "episodeid": 2,
+        "name": "Flood in Niger",
+        "alertlevel": "Green",
+        "alertscore": 1,
+        "iscurrent": "true",
+        "fromdate": "2026-11-24T00:00:00",
+        "todate": "2026-12-01T00:00:00",
+        "datemodified": "2026-12-01T06:00:00",
+        "iso3": "NER",
+        "affectedcountries": null,
+        "severitydata": { "severity": 0, "severitytext": "Magnitude 0", "severityunit": "" }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [15.0, 37.7] },
+      "properties": {
+        "eventtype": "VO",
+        "eventid": 1009004,
+        "name": "Etna eruption",
+        "alertlevel": "Orange",
+        "iscurrent": true,
+        "fromdate": "2026-11-29T08:00:00Z",
+        "iso3": "ITA"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [0, 0] },
+      "properties": {
+        "eventtype": "XX",
+        "eventid": 1,
+        "name": "Unknown event type",
+        "alertlevel": "Green",
+        "fromdate": "2026-12-01T00:00:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 2,
+        "name": "Record without geometry",
+        "alertlevel": "Green",
+        "fromdate": "2026-12-01T00:00:00"
+      }
+    }
+  ]
+}

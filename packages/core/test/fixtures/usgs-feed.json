@@ -1,0 +1,113 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1764597600000,
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+    "title": "Synthetic sample following the USGS GeoJSON summary format (test data)",
+    "status": 200,
+    "api": "1.14.1",
+    "count": 5
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 6.8,
+        "place": "112 km SW of Bengkulu, Indonesia",
+        "time": 1764590000000,
+        "updated": 1764593600000,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test0001",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/test0001.geojson",
+        "felt": 120,
+        "cdi": 5.2,
+        "mmi": 6.1,
+        "alert": "orange",
+        "status": "reviewed",
+        "tsunami": 1,
+        "sig": 900,
+        "net": "us",
+        "code": "test0001",
+        "ids": ",test0001,",
+        "sources": ",us,",
+        "types": ",origin,phase-data,",
+        "nst": null,
+        "dmin": 2.1,
+        "rms": 0.8,
+        "gap": 30,
+        "magType": "mww",
+        "type": "earthquake",
+        "title": "M 6.8 - 112 km SW of Bengkulu, Indonesia"
+      },
+      "geometry": { "type": "Point", "coordinates": [101.6, -4.6, 35.2] },
+      "id": "test0001"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 5.8,
+        "place": "central Chile",
+        "time": 1764580000000,
+        "updated": 1764581000000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test0002",
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "magType": "mww",
+        "type": "earthquake",
+        "title": "M 5.8 - central Chile"
+      },
+      "geometry": { "type": "Point", "coordinates": [-71.2, -33.1, 52.0] },
+      "id": "test0002"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 3.1,
+        "place": "southern Iran",
+        "time": 1764570000000,
+        "updated": 1764570500000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test0003",
+        "status": "automatic",
+        "tsunami": 0,
+        "magType": "mb",
+        "type": "earthquake",
+        "title": "M 3.1 - southern Iran"
+      },
+      "geometry": { "type": "Point", "coordinates": [56.9, 27.4, 10.0] },
+      "id": "test0003"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.6,
+        "place": "5 km E of Example Quarry",
+        "time": 1764560000000,
+        "updated": 1764560500000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test0004",
+        "alert": null,
+        "status": "reviewed",
+        "tsunami": 0,
+        "magType": "ml",
+        "type": "quarry blast",
+        "title": "M 2.6 Quarry Blast - 5 km E of Example Quarry"
+      },
+      "geometry": { "type": "Point", "coordinates": [-117.1, 34.0, -0.5] },
+      "id": "test0004"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 4.0,
+        "place": "malformed record without geometry",
+        "time": 1764550000000,
+        "updated": 1764550500000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test0005",
+        "type": "earthquake",
+        "title": "M 4.0 - malformed"
+      },
+      "geometry": null,
+      "id": "test0005"
+    }
+  ]
+}
