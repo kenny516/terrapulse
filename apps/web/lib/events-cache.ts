@@ -14,7 +14,8 @@ let inFlight: Promise<EventsResult> | null = null;
 
 export async function getEvents(): Promise<EventsResult> {
   if (cached && cached.expires > Date.now()) return cached.value;
-  inFlight ??= fetchEvents({ timeoutMs: 8_000 })
+  // GDACS can take well over 8 s to answer from some regions.
+  inFlight ??= fetchEvents({ timeoutMs: 8_000, gdacs: { timeoutMs: 20_000 } })
     .then((value) => {
       cached = { value, expires: Date.now() + (value.partial ? PARTIAL_TTL_MS : TTL_MS) };
       return value;

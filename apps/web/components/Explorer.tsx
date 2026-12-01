@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EventFeatureCollection, HazardType } from 'terrapulse';
 import { HAZARD_NAME, HAZARDS, keyFigures, SEVERITY, SOURCE_NAME, timeAgo } from '@/lib/hazards';
 import { EventMap } from './EventMap';
+import { SiteHeader } from './SiteHeader';
 
 const REFRESH_MS = 60_000;
 
@@ -70,20 +72,7 @@ export function Explorer() {
     <div className="app">
       <EventMap data={visible} selectedId={selectedId} onSelect={setSelectedId} />
 
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-          </span>
-          Terrapulse
-        </div>
-        <nav className="nav" aria-label="Navigation principale">
-          <a href="/" aria-current="page">
-            Carte
-          </a>
-          <a href="/api/events">API</a>
-        </nav>
-      </header>
+      <SiteHeader floating />
 
       <section className="intro">
         <h1>
@@ -175,6 +164,14 @@ export function Explorer() {
                 ) : null}
               </div>
               <ul className="links">
+                <li>
+                  <Link
+                    href={`/evenements/${encodeURIComponent(selected.id)}`}
+                    className="pill as-link small"
+                  >
+                    Vue détaillée
+                  </Link>
+                </li>
                 {selected.properties.sources.map((s) => (
                   <li key={s.sourceEventId}>
                     {s.url ? (

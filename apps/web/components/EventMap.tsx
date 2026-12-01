@@ -6,22 +6,12 @@ import type { GeoJSONSource, Map as MapLibreMap, StyleSpecification } from 'mapl
 import { useEffect, useRef } from 'react';
 import type { EventFeatureCollection } from 'terrapulse';
 import { SEVERITY } from '@/lib/hazards';
+import { BLUE_MARBLE } from '@/lib/imagery';
 
-/** NASA GIBS Blue Marble imagery: free, no key, served as standard web map tiles. */
 const STYLE: StyleSpecification = {
   version: 8,
   projection: { type: 'globe' },
-  sources: {
-    imagery: {
-      type: 'raster',
-      tiles: [
-        'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',
-      ],
-      tileSize: 256,
-      maxzoom: 8,
-      attribution: 'Imagerie NASA GIBS — Blue Marble',
-    },
-  },
+  sources: { imagery: { type: 'raster', ...BLUE_MARBLE } },
   layers: [{ id: 'imagery', type: 'raster', source: 'imagery' }],
 };
 
