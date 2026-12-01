@@ -60,7 +60,7 @@ const EXAMPLE = `{
 export default function DevelopersPage() {
   return (
     <div className="page">
-      <SiteHeader />
+      <SiteHeader variant="page" />
       <main className="page-body">
         <h1>API</h1>
         <p className="lead">

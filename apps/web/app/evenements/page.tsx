@@ -24,7 +24,7 @@ export default async function EventsPage() {
 
   return (
     <div className="page">
-      <SiteHeader />
+      <SiteHeader variant="page" />
       <main className="page-body">
         <h1>Événements en cours</h1>
         <p className="lead">

@@ -10,10 +10,21 @@ const LINKS = [
   { href: '/developpeurs', label: 'API' },
 ];
 
-export function SiteHeader({ floating = false }: { floating?: boolean }) {
+function isActive(href: string, pathname: string) {
+  if (href === '/') return pathname === '/';
+  if (href === '/evenements') return pathname === '/evenements';
+  return pathname.startsWith(href);
+}
+
+/**
+ * - `home`: in the page flow, as in the design of the main screen.
+ * - `floating`: over a full-screen map (event detail view).
+ * - `page`: content pages.
+ */
+export function SiteHeader({ variant = 'page' }: { variant?: 'home' | 'floating' | 'page' }) {
   const pathname = usePathname();
   return (
-    <header className={floating ? 'topbar' : 'topbar static'}>
+    <header className={`topbar ${variant}`}>
       <Link href="/" className="brand">
         <span className="brand-mark" aria-hidden="true">
           <span />
@@ -21,27 +32,23 @@ export function SiteHeader({ floating = false }: { floating?: boolean }) {
         Terrapulse
       </Link>
       <nav className="nav" aria-label="Navigation principale">
-        {LINKS.map((link) => {
-          const active =
-            link.href === '/'
-              ? pathname === '/'
-              : link.href === '/evenements'
-                ? pathname === '/evenements'
-                : pathname.startsWith(link.href);
-          return (
-            <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined}>
-              {link.label}
-            </Link>
-          );
-        })}
+        {LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isActive(link.href, pathname) ? 'page' : undefined}
+          >
+            {link.label}
+          </Link>
+        ))}
       </nav>
       <div className="top-actions">
         <button
           type="button"
           className="round"
-          aria-label="Alertes par zone (bientôt disponible)"
+          aria-label="Alertes par zone : bientôt disponible"
+          aria-disabled="true"
           title="Alertes par zone : bientôt disponible"
-          disabled
         >
           <svg
             width="20"

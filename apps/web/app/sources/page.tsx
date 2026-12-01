@@ -45,7 +45,7 @@ export default async function SourcesPage() {
 
   return (
     <div className="page">
-      <SiteHeader />
+      <SiteHeader variant="page" />
       <main className="page-body">
         <h1>Sources des données</h1>
         <p className="lead">

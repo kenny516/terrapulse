@@ -26,15 +26,24 @@ const NAME: ExpressionSpecification = [
 /** Atmosphere around the globe, in the Terrapulse palette; fades out when zoomed in. */
 export const SKY: SkySpecification = {
   'sky-color': '#C0D5FF',
-  'horizon-color': '#FFFFFF',
-  'fog-color': '#FFFFFF',
-  'sky-horizon-blend': 0.6,
-  'horizon-fog-blend': 0.7,
-  'fog-ground-blend': 0.85,
-  'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.8, 8, 0],
+  'horizon-color': '#C0D5FF',
+  'fog-color': '#C0D5FF',
+  'sky-horizon-blend': 0.5,
+  'horizon-fog-blend': 0.5,
+  'fog-ground-blend': 1,
+  'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.2, 4, 0.15, 7, 0],
 };
 
 const HALO = 'rgba(0, 0, 0, 0.55)';
+
+/** Ids of the layers the "Couches" button shows or hides. */
+export const OVERLAY_LAYERS = [
+  'boundary-country',
+  'boundary-disputed',
+  'boundary-region',
+  'label-city',
+  'label-country',
+];
 
 function overlayLayers(): LayerSpecification[] {
   return [
@@ -52,7 +61,7 @@ function overlayLayers(): LayerSpecification[] {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': '#FFFFFF',
-        'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.35, 5, 0.6],
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.25, 5, 0.6],
         'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.4],
       },
     },
@@ -109,13 +118,13 @@ function overlayLayers(): LayerSpecification[] {
       type: 'symbol',
       source: 'basemap',
       'source-layer': 'place',
-      minzoom: 1.5,
+      minzoom: 2.6,
       maxzoom: 7,
       filter: ['==', ['get', 'class'], 'country'],
       layout: {
         'text-field': NAME,
         'text-font': ['Noto Sans Bold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 1.5, 10, 4, 13, 6, 15],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 2.6, 10, 4, 13, 6, 15],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.08,
         'text-max-width': 7,
@@ -123,7 +132,7 @@ function overlayLayers(): LayerSpecification[] {
       },
       paint: {
         'text-color': '#FFFFFF',
-        'text-opacity': ['interpolate', ['linear'], ['zoom'], 1.5, 0.75, 3, 0.95],
+        'text-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0.7, 3.5, 0.95],
         'text-halo-color': HALO,
         'text-halo-width': 1.2,
         'text-halo-blur': 0.5,

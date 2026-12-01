@@ -6,23 +6,33 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EventFeatureCollection, HazardType, SeverityLevel } from 'terrapulse';
 import {
   describeEvent,
-  formatShortDate,
-  HAZARDS,
+  FILTER_HAZARDS,
+  hazardIcon,
   keyFigures,
   SEVERITY,
   SOURCE_NAME,
-  timeAgo,
+  severityScale,
+  shortAgo,
+  shortPlace,
+  startLabel,
 } from '@/lib/hazards';
 import { EventMap } from './EventMap';
 import { SiteHeader } from './SiteHeader';
 
 const REFRESH_MS = 60_000;
-const LEVELS: SeverityLevel[] = ['low', 'moderate', 'high'];
 const RANK: Record<SeverityLevel, number> = { low: 0, moderate: 1, high: 2 };
+const HOUR = 3_600_000;
+
+const PERIODS = [
+  { id: '7d', ms: 7 * 24 * HOUR, text: '7 derniers jours', short: '7 j' },
+  { id: '24h', ms: 24 * HOUR, text: 'dernières 24 h', short: '24 h' },
+  { id: 'all', ms: Number.POSITIVE_INFINITY, text: 'en cours', short: 'Tout' },
+] as const;
+type PeriodId = (typeof PERIODS)[number]['id'];
 
 type Feature = EventFeatureCollection['features'][number];
 
-function Icon({ path, size = 20 }: { path: string; size?: number }) {
+function Icon({ path, size = 20, stroke = 1.5 }: { path: string; size?: number; stroke?: number }) {
   return (
     <svg
       width={size}
@@ -30,7 +40,7 @@ function Icon({ path, size = 20 }: { path: string; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -40,17 +50,10 @@ function Icon({ path, size = 20 }: { path: string; size?: number }) {
   );
 }
 
-/** The event shown when nothing is selected: the most severe, ongoing first. */
-function defaultEvent(features: Feature[]): Feature | undefined {
-  return [...features].sort((a, b) => {
-    const severity = RANK[b.properties.severity.level] - RANK[a.properties.severity.level];
-    if (severity) return severity;
-    const ongoing =
-      Number(b.properties.status === 'ongoing') - Number(a.properties.status === 'ongoing');
-    if (ongoing) return ongoing;
-    return b.properties.updatedAt.localeCompare(a.properties.updatedAt);
-  })[0];
-}
+const bySeverity = (a: Feature, b: Feature) =>
+  RANK[b.properties.severity.level] - RANK[a.properties.severity.level] ||
+  Number(b.properties.status === 'ongoing') - Number(a.properties.status === 'ongoing') ||
+  b.properties.updatedAt.localeCompare(a.properties.updatedAt);
 
 const detailHref = (id: string) => `/evenements/${encodeURIComponent(id)}`;
 
@@ -59,9 +62,11 @@ export function Explorer() {
   const [data, setData] = useState<EventFeatureCollection | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hazard, setHazard] = useState<HazardType | null>(null);
+  const [period, setPeriod] = useState<PeriodId>('7d');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flyKey, setFlyKey] = useState(0);
+  const [overlay, setOverlay] = useState(true);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -84,37 +89,50 @@ export function Explorer() {
     return () => clearInterval(timer);
   }, [load]);
 
-  const visible = useMemo<EventFeatureCollection | null>(() => {
-    if (!data) return null;
+  const periodInfo = PERIODS.find((p) => p.id === period) ?? PERIODS[0];
+
+  // Period and search apply first; the counts on the filter buttons come from this.
+  const inPeriod = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!hazard && !q) return data;
-    return {
-      ...data,
-      features: data.features.filter(
-        (f) =>
-          (!hazard || f.properties.hazard === hazard) &&
-          (!q ||
-            f.properties.title.toLowerCase().includes(q) ||
-            f.properties.countries?.some((c) => c.toLowerCase().includes(q))),
-      ),
-    };
-  }, [data, hazard, query]);
+    return (data?.features ?? []).filter(
+      (f) =>
+        now - Date.parse(f.properties.updatedAt) <= periodInfo.ms &&
+        (!q ||
+          f.properties.title.toLowerCase().includes(q) ||
+          f.properties.countries?.some((c) => c.toLowerCase().includes(q))),
+    );
+  }, [data, query, periodInfo, now]);
 
   const counts = useMemo(() => {
     const result: Partial<Record<HazardType, number>> = {};
-    for (const f of data?.features ?? []) {
-      result[f.properties.hazard] = (result[f.properties.hazard] ?? 0) + 1;
-    }
+    for (const f of inPeriod) result[f.properties.hazard] = (result[f.properties.hazard] ?? 0) + 1;
     return result;
-  }, [data]);
+  }, [inPeriod]);
 
-  const features = visible?.features ?? [];
+  const features = useMemo(
+    () => (hazard ? inPeriod.filter((f) => f.properties.hazard === hazard) : inPeriod),
+    [inPeriod, hazard],
+  );
+
+  const visible = useMemo<EventFeatureCollection | null>(
+    () => (data ? { ...data, features } : null),
+    [data, features],
+  );
+
+  const ranked = useMemo(() => [...features].sort(bySeverity), [features]);
   const highlighted =
-    features.find((f) => f.id === selectedId) ?? (selectedId ? undefined : defaultEvent(features));
+    features.find((f) => f.id === selectedId) ?? (selectedId ? undefined : ranked[0]);
+  const others = ranked.filter((f) => f.id !== highlighted?.id).slice(0, 2);
 
   function pick(id: string) {
     setSelectedId(id);
     setFlyKey((k) => k + 1);
+  }
+
+  function nextPeriod() {
+    const index = PERIODS.findIndex((p) => p.id === period);
+    setPeriod(PERIODS[(index + 1) % PERIODS.length]?.id ?? '7d');
+    setSelectedId(null);
   }
 
   async function share(id: string) {
@@ -128,162 +146,220 @@ export function Explorer() {
   }
 
   const info = highlighted ? describeEvent(highlighted.properties) : null;
-  const level = highlighted?.properties.severity.level ?? 'low';
-  const figures = highlighted
+  const figures = highlighted ? keyFigures(highlighted.properties.metrics) : [];
+  const countries = highlighted?.properties.countries?.filter(Boolean) ?? [];
+  const desktopTiles = [
+    ...figures,
+    ...(countries.length
+      ? [{ label: 'Pays exposés', value: countries.slice(0, 2).join(' · ') }]
+      : []),
+  ].slice(0, 3);
+  const mobileTiles = highlighted
     ? [
-        ...keyFigures(highlighted.properties.metrics),
-        ...(highlighted.properties.countries?.length
-          ? [{ label: 'Pays', value: highlighted.properties.countries.slice(0, 3).join(' · ') }]
-          : []),
-      ].slice(0, 3)
+        ...figures.slice(0, 2),
+        { label: 'Gravité', value: SEVERITY[highlighted.properties.severity.level].label },
+      ]
     : [];
+  const scale = highlighted ? severityScale(highlighted.properties) : null;
 
   return (
-    <div className="app">
-      <EventMap
-        data={visible}
-        highlightId={highlighted?.id ?? null}
-        flyKey={flyKey}
-        onSelect={pick}
-        onOpen={(id) => router.push(detailHref(id))}
-      />
+    <div className="home-screen">
+      <SiteHeader variant="home" />
 
-      <SiteHeader floating />
-
-      <section className="intro">
-        <div>
-          <h1>
-            Événements
-            <br />
-            naturels en cours
-          </h1>
-          <p className="muted">
-            {data
-              ? `${data.features.length} événements · en direct`
-              : error
-                ? 'Données indisponibles'
-                : 'Chargement…'}
-          </p>
-        </div>
-        <label className="search">
-          <span className="sr-only">Rechercher un lieu ou un événement</span>
-          <input
-            type="search"
-            placeholder="Rechercher un lieu ou un événement"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <div className="filters" role="toolbar" aria-label="Filtrer par type">
-          <button
-            type="button"
-            className="pill"
-            aria-pressed={hazard === null}
-            onClick={() => setHazard(null)}
-          >
-            Tout
-          </button>
-          {HAZARDS.map((h) => (
+      <section className="stage">
+        <div className="stage-intro">
+          <div className="stage-title">
+            <h1>
+              Événements
+              <br />
+              naturels en cours
+            </h1>
+            <p>
+              {data
+                ? `${features.length} événements · ${periodInfo.text}`
+                : error
+                  ? 'Données indisponibles pour le moment'
+                  : 'Chargement…'}
+            </p>
+          </div>
+          <label className="search">
+            <span className="sr-only">Rechercher un lieu ou un événement</span>
+            <input
+              type="search"
+              placeholder="Rechercher un lieu ou un événement"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <div className="filters" role="toolbar" aria-label="Filtrer par type">
             <button
-              key={h.type}
               type="button"
-              className="round"
-              aria-pressed={hazard === h.type}
-              aria-label={`${h.label} (${counts[h.type] ?? 0})`}
-              title={h.label}
-              onClick={() => setHazard(hazard === h.type ? null : h.type)}
+              className="pill"
+              aria-pressed={hazard === null}
+              onClick={() => setHazard(null)}
             >
-              <Icon path={h.icon} size={22} />
-              {counts[h.type] ? <span className="badge">{counts[h.type]}</span> : null}
+              Tout
             </button>
-          ))}
-        </div>
-        {data && (
-          <ul className="sources" aria-label="État des sources">
-            <li className="sources-title muted">Sources</li>
-            {data.sources.map((s) => (
-              <li key={s.source}>
-                <span className={s.ok ? 'dot ok' : 'dot ko'} />
-                {SOURCE_NAME[s.source] ?? s.source} ·{' '}
-                {s.ok ? timeAgo(s.fetchedAt, now) : 'indisponible'}
-              </li>
+            {FILTER_HAZARDS.map((h) => (
+              <button
+                key={h.type}
+                type="button"
+                className="round lg"
+                aria-pressed={hazard === h.type}
+                aria-label={`${h.label} (${counts[h.type] ?? 0})`}
+                title={h.label}
+                onClick={() => {
+                  setHazard(hazard === h.type ? null : h.type);
+                  setSelectedId(null);
+                }}
+              >
+                <Icon path={h.icon} size={22} />
+                <span className="badge" aria-hidden="true">
+                  {counts[h.type] ?? 0}
+                </span>
+              </button>
             ))}
-          </ul>
-        )}
+          </div>
+          {data && (
+            <div className="sources">
+              <span className="sources-title">Sources</span>
+              {data.sources.map((s) => (
+                <span key={s.source} className="source-pill">
+                  <span className={s.ok ? 'dot ok' : 'dot ko'} />
+                  {SOURCE_NAME[s.source] ?? s.source} ·{' '}
+                  {s.ok ? shortAgo(s.fetchedAt, now) : 'indisponible'}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <EventMap
+          data={visible}
+          highlightId={highlighted?.id ?? null}
+          flyKey={flyKey}
+          showOverlay={overlay}
+          onSelect={pick}
+          onOpen={(id) => router.push(detailHref(id))}
+          extraControl={
+            <button
+              type="button"
+              className="round lg"
+              aria-label={`Période : ${periodInfo.text}. Changer de période`}
+              title={`Période : ${periodInfo.text}`}
+              onClick={nextPeriod}
+            >
+              <Icon
+                path="M3 10h18M8 3v4M16 3v4M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"
+                size={22}
+              />
+              <span className="badge" aria-hidden="true">
+                {periodInfo.short}
+              </span>
+            </button>
+          }
+        />
       </section>
 
-      <section className="panel" aria-label="Événements">
+      <section className="panel" aria-label="Événement sélectionné et liste">
+        <span className="sheet-handle" aria-hidden="true" />
         <div className="detail">
-          {highlighted && info ? (
+          {highlighted && info && scale ? (
             <>
               <div className="detail-head">
                 <div className="grow">
                   <h2>{info.label}</h2>
-                  <p className="muted">
-                    {info.place ? `${info.place} · ` : ''}mis à jour{' '}
-                    {timeAgo(highlighted.properties.updatedAt, now)}
+                  <p>
+                    {info.place ? `${info.place} · ` : ''}mis à jour il y a{' '}
+                    {shortAgo(highlighted.properties.updatedAt, now)}
                   </p>
                 </div>
                 <button
                   type="button"
-                  className="round small outline"
-                  aria-label="Copier le lien de l’événement"
-                  title="Copier le lien"
+                  className="round md outline desktop-only"
+                  aria-pressed={overlay}
+                  aria-label="Couches : frontières et noms de lieux"
+                  title="Couches : frontières et noms de lieux"
+                  onClick={() => setOverlay((v) => !v)}
+                >
+                  <Icon path="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" size={18} stroke={1.6} />
+                </button>
+                <button
+                  type="button"
+                  className="round md outline desktop-only"
+                  aria-label="Partager : copier le lien de l’événement"
+                  title={copied ? 'Lien copié' : 'Partager'}
                   onClick={() => share(highlighted.id)}
                 >
                   <Icon
                     path="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"
-                    size={16}
+                    size={18}
+                    stroke={1.6}
                   />
                 </button>
                 <Link
                   href={detailHref(highlighted.id)}
-                  className="round small dark"
+                  className="round md dark"
                   aria-label="Ouvrir la vue détaillée"
                   title="Vue détaillée"
                 >
-                  <Icon path="M7 17L17 7M8 7h9v9" size={16} />
+                  <Icon path="M7 17L17 7M8 7h9v9" size={18} stroke={1.8} />
                 </Link>
               </div>
               <p className="copied" role="status">
-                {copied ? 'Lien copié' : ''}
+                {copied ? 'Lien copié dans le presse-papiers' : ''}
               </p>
-              {figures.length > 0 && (
-                <div className="figures">
-                  {figures.map((f) => (
-                    <div key={f.label} className="figure">
-                      <span className="muted">{f.label}</span>
-                      <strong>{f.value}</strong>
+              {desktopTiles.length > 0 && (
+                <div className="tiles desktop-only">
+                  {desktopTiles.map((t) => (
+                    <div key={t.label} className="tile">
+                      <span>{t.label}</span>
+                      <strong className={t.value.length > 8 ? 'long' : undefined}>{t.value}</strong>
                     </div>
                   ))}
                 </div>
               )}
-              <div className="gauge">
-                <div className="gauge-head">
-                  <span>Gravité : {SEVERITY[level].label}</span>
-                  <span className="muted">Échelle commune Terrapulse</span>
+              <div className="tiles mobile-only">
+                {mobileTiles.map((t) => (
+                  <div key={t.label} className="tile">
+                    <span>{t.label}</span>
+                    <strong>{t.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="scale">
+                <div className="scale-head">
+                  <span>{scale.title}</span>
+                  <span className="scale-caption">{scale.caption}</span>
                 </div>
-                <div className="gauge-bar" aria-hidden="true">
-                  {LEVELS.map((step) => (
+                <div
+                  className="scale-bar"
+                  style={{ gridTemplateColumns: `repeat(${scale.steps.length}, minmax(0, 1fr))` }}
+                  aria-hidden="true"
+                >
+                  {scale.steps.map((color, i) => (
                     <span
-                      key={step}
-                      className="gauge-step"
-                      style={
-                        RANK[step] <= RANK[level] ? { background: SEVERITY[step].color } : undefined
-                      }
+                      // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length scale
+                      key={i}
+                      className={color ? 'scale-step' : 'scale-step empty'}
+                      style={color ? { background: color } : undefined}
                     />
                   ))}
                 </div>
               </div>
             </>
           ) : (
-            <p className="muted">
-              {data ? 'Aucun événement pour ce filtre.' : 'Chargement des événements…'}
+            <p className="empty-state">
+              {data
+                ? 'Aucun événement pour ces filtres.'
+                : error
+                  ? 'Les sources ne répondent pas pour le moment. Nouvel essai dans une minute.'
+                  : 'Chargement des événements…'}
             </p>
           )}
         </div>
 
-        <div className="list">
+        <div className="list desktop-only">
           <div className="row head" aria-hidden="true">
             <span>Gravité</span>
             <span>Événement</span>
@@ -292,7 +368,7 @@ export function Explorer() {
             <span className="right">Mise à jour</span>
           </div>
           <ul>
-            {features.slice(0, 50).map((f) => {
+            {features.map((f) => {
               const d = describeEvent(f.properties);
               return (
                 <li key={f.id}>
@@ -302,14 +378,20 @@ export function Explorer() {
                     aria-current={f.id === highlighted?.id}
                     onClick={() => pick(f.id)}
                   >
-                    <span className="sev" data-level={f.properties.severity.level}>
-                      <span className="dot" />
+                    <span className="sev">
+                      <span
+                        className="dot"
+                        style={{ background: SEVERITY[f.properties.severity.level].color }}
+                      />
                       {SEVERITY[f.properties.severity.level].label}
                     </span>
-                    <span className="title">{d.label}</span>
+                    <span className="title">
+                      <Icon path={hazardIcon(f.properties.hazard)} size={18} />
+                      {d.label}
+                    </span>
                     <span className="place">{d.place}</span>
-                    <span className="muted">{formatShortDate(f.properties.startedAt)}</span>
-                    <span className="muted right">{timeAgo(f.properties.updatedAt, now)}</span>
+                    <span>{startLabel(f.properties.startedAt, now)}</span>
+                    <span className="right">{shortAgo(f.properties.updatedAt, now)}</span>
                   </button>
                 </li>
               );
@@ -317,10 +399,33 @@ export function Explorer() {
           </ul>
         </div>
 
+        {others.length > 0 && (
+          <div className="others mobile-only">
+            <span className="others-title">Autres événements</span>
+            {others.map((f) => {
+              const d = describeEvent(f.properties);
+              const where = shortPlace(d.place);
+              return (
+                <button key={f.id} type="button" className="other" onClick={() => pick(f.id)}>
+                  <span
+                    className="dot"
+                    style={{ background: SEVERITY[f.properties.severity.level].color }}
+                  />
+                  <span className="grow">{where ? `${d.label} · ${where}` : d.label}</span>
+                  <span className="other-ago">{shortAgo(f.properties.updatedAt, now)}</span>
+                </button>
+              );
+            })}
+            <Link href="/evenements" className="others-all">
+              Tous les événements →
+            </Link>
+          </div>
+        )}
+
         <p className="disclaimer">
-          Données produites automatiquement par les sources officielles
-          {data?.attribution.length ? ` (${data.attribution.join(' ; ')})` : ''}. Elles peuvent
-          contenir des erreurs : suivez les consignes des autorités locales.
+          Données produites automatiquement par les sources officielles (
+          {data?.sources.map((s) => SOURCE_NAME[s.source] ?? s.source).join(', ') || 'GDACS, USGS'})
+          et pouvant contenir des erreurs : suivez les consignes des autorités locales.
         </p>
       </section>
     </div>

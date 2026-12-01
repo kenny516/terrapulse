@@ -54,7 +54,7 @@ export function EventView({ event, now, imageryDate }: Props) {
         label={event.title}
       />
 
-      <SiteHeader floating />
+      <SiteHeader variant="floating" />
 
       <nav className="crumbs" aria-label="Fil d'Ariane">
         <Link href="/" className="back">

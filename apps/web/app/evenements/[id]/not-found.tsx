@@ -4,7 +4,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 export default function EventNotFound() {
   return (
     <div className="page">
-      <SiteHeader />
+      <SiteHeader variant="page" />
       <main className="page-body narrow">
         <h1>Événement introuvable</h1>
         <p className="muted">

@@ -133,3 +133,105 @@ const shortDate = new Intl.DateTimeFormat('fr', {
 export function formatShortDate(iso: string): string {
   return shortDate.format(new Date(iso));
 }
+
+/** Hazard types offered as filters, as in the design (droughts stay under "Tout"). */
+export const FILTER_HAZARDS = HAZARDS.filter((h) => h.type !== 'drought');
+
+export function hazardIcon(type: HazardType): string {
+  return (
+    HAZARDS.find((h) => h.type === type)?.icon ??
+    'M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'
+  );
+}
+
+/** "à l'instant", "12 min", "2 h", "3 j" */
+export function shortAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+  if (minutes < 1) return 'à l’instant';
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h`;
+  return `${Math.round(hours / 24)} j`;
+}
+
+/** "Aujourd'hui" for today (UTC), otherwise "28 nov." */
+export function startLabel(iso: string, now = Date.now()): string {
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+  return day(Date.parse(iso)) === day(now) ? 'Aujourd’hui' : formatShortDate(iso);
+}
+
+/** First part of a place, without USGS distances: "112 km SW of Bengkulu, Indonesia" → "Bengkulu". */
+export function shortPlace(place: string): string {
+  return (place.split(',')[0] ?? '')
+    .replace(/^\d+(\.\d+)?\s*km\s+[NSEW]{1,3}\s+of\s+/i, '')
+    .replace(/\s*\+\d+$/, '')
+    .trim();
+}
+
+const SEV_COLORS = {
+  low: SEVERITY.low.color,
+  moderate: SEVERITY.moderate.color,
+  high: SEVERITY.high.color,
+};
+
+export interface SeverityScale {
+  title: string;
+  caption: string;
+  /** One color per step: filled steps have a color, empty ones are null. */
+  steps: (string | null)[];
+}
+
+/**
+ * Scale shown under the key figures: Saffir-Simpson for cyclones,
+ * magnitude for earthquakes, otherwise the source's alert level.
+ */
+export function severityScale(event: {
+  hazard: HazardType;
+  metrics?: Record<string, number>;
+  severity: { level: SeverityLevel };
+}): SeverityScale {
+  const five = [
+    SEV_COLORS.low,
+    SEV_COLORS.low,
+    SEV_COLORS.moderate,
+    SEV_COLORS.high,
+    SEV_COLORS.high,
+  ];
+  const wind = event.metrics?.windKmh;
+  if (event.hazard === 'tropical-cyclone' && wind !== undefined) {
+    const category = [119, 154, 178, 209, 252].filter((limit) => wind >= limit).length;
+    return {
+      title: category ? `Catégorie ${category} sur 5` : 'Tempête tropicale',
+      caption: 'Échelle de Saffir-Simpson',
+      steps: five.map((color, i) => (i < category ? color : null)),
+    };
+  }
+  const magnitude = event.metrics?.magnitude;
+  if (event.hazard === 'earthquake' && magnitude !== undefined) {
+    const filled = Math.min(5, Math.max(1, Math.floor(magnitude) - 3));
+    return {
+      title: `Magnitude ${number.format(magnitude)}`,
+      caption: 'Magnitude de moment',
+      steps: five.map((color, i) => (i < filled ? color : null)),
+    };
+  }
+  const rank = { low: 1, moderate: 2, high: 3 }[event.severity.level];
+  return {
+    title: `Gravité : ${SEVERITY[event.severity.level].label}`,
+    caption: 'Niveau d’alerte de la source',
+    steps: [SEV_COLORS.low, SEV_COLORS.moderate, SEV_COLORS.high].map((c, i) =>
+      i < rank ? c : null,
+    ),
+  };
+}
+
+/** Short text of the white labels on the globe: "Sumatra · M 6,1", "Etna". */
+export function mapTag(event: EventProps): string {
+  const { label, place } = describeEvent(event);
+  const where = shortPlace(place);
+  if (event.hazard === 'earthquake' && event.metrics?.magnitude !== undefined) {
+    const m = `M ${number.format(event.metrics.magnitude)}`;
+    return where ? `${where} · ${m}` : m;
+  }
+  return where || label;
+}
