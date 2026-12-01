@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 import { useEffect, useRef } from 'react';
 import { BLUE_MARBLE, dailyImagery } from '@/lib/imagery';
+import { loadMapLibre } from '@/lib/maplibre';
 
 export type BaseLayer = 'blue-marble' | 'daily';
 
@@ -27,7 +28,7 @@ export function EventDetailMap({ center, color, baseLayer, imageryDate, label }:
 
   useEffect(() => {
     let cancelled = false;
-    import('maplibre-gl').then(({ Map: MapLibre, Marker, NavigationControl }) => {
+    loadMapLibre().then(({ Map: MapLibre, Marker, NavigationControl }) => {
       if (cancelled || !container.current) return;
       const style: StyleSpecification = {
         version: 8,

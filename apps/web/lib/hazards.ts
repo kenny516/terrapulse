@@ -76,3 +76,60 @@ export function keyFigures(
   if (metrics.tsunami === 1) figures.push({ label: 'Tsunami', value: 'Alerte' });
   return figures;
 }
+
+type EventProps = {
+  hazard: HazardType;
+  title: string;
+  countries?: string[];
+  metrics?: Record<string, number>;
+};
+
+/** Collapses empty items that some sources leave in lists ("Aruba, , Brazil"). */
+function cleanList(text: string): string {
+  return text
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
+function shortenList(text: string, max = 3): string {
+  const parts = cleanList(text).split(', ');
+  return parts.length > max
+    ? `${parts.slice(0, max).join(', ')} +${parts.length - max}`
+    : parts.join(', ');
+}
+
+/**
+ * Short French label and place of an event, from its source title:
+ * "M 6.1 - Off the coast of Sumatra" → { label: "Séisme M 6,1", place: "Off the coast of Sumatra" }.
+ */
+export function describeEvent(event: EventProps): { label: string; place: string } {
+  const { hazard, title, countries, metrics } = event;
+  let label = HAZARD_NAME[hazard];
+  if (hazard === 'earthquake' && metrics?.magnitude !== undefined) {
+    label = `Séisme M ${number.format(metrics.magnitude)}`;
+  }
+  const cyclone = /^Tropical Cyclone\s+(.+)$/i.exec(title);
+  if (hazard === 'tropical-cyclone' && cyclone?.[1]) label = `Cyclone ${cyclone[1]}`;
+
+  let place = '';
+  const usgs = / - (.+)$/.exec(title);
+  const gdacs = / in (.+)$/i.exec(title);
+  if (usgs?.[1]) place = usgs[1];
+  else if (gdacs?.[1]) place = shortenList(gdacs[1]);
+  else if (countries?.length) place = shortenList(countries.join(', '));
+  else if (!cyclone) place = title;
+  return { label, place };
+}
+
+const shortDate = new Intl.DateTimeFormat('fr', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** "28 nov." */
+export function formatShortDate(iso: string): string {
+  return shortDate.format(new Date(iso));
+}
