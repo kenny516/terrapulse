@@ -6,3 +6,7 @@ coverage/
 .DS_Store
 .env
 .env.*
+next-env.d.ts
+.next/
+*.tsbuildinfo
+apps/web/public/maplibre-gl-worker.mjs
