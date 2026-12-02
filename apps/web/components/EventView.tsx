@@ -101,7 +101,9 @@ export function EventView({ event, now, imageryDate }: Props) {
   useEffect(() => {
     let cancelled = false;
     setFootprintState({ status: 'loading' });
-    fetch(`/api/events/${encodeURIComponent(event.id)}/footprint`)
+    const episode = event.metrics?.episode;
+    const query = episode === undefined ? '' : `?episode=${episode}`;
+    fetch(`/api/events/${encodeURIComponent(event.id)}/footprint${query}`)
       .then((r) => (r.ok ? (r.json() as Promise<{ footprint: Footprint | null }>) : null))
       .then((body) => {
         if (!cancelled) setFootprintState({ status: 'done', footprint: body?.footprint ?? null });
@@ -112,7 +114,7 @@ export function EventView({ event, now, imageryDate }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [event.id]);
+  }, [event.id, event.metrics?.episode]);
 
   // Player: moves the time from the first position to the last forecast in a few seconds.
   useEffect(() => {

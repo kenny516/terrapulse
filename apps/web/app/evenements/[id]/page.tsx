@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EventView } from '@/components/EventView';
+import { SourceUnavailable } from '@/components/SourceUnavailable';
 import { getEvents } from '@/lib/events-cache';
 import { HAZARD_NAME } from '@/lib/hazards';
 import { latestCompleteDay } from '@/lib/imagery';
@@ -12,13 +13,23 @@ type Params = { params: Promise<{ id: string }> };
 
 async function findEvent(id: string) {
   const result = await getEvents();
-  const event = result.events.find((e) => e.id === decodeURIComponent(id));
-  return { event, generatedAt: result.generatedAt };
+  const decoded = decodeURIComponent(id);
+  const event = result.events.find((e) => e.id === decoded);
+  // The event's source did not answer: the event may well exist, so do not say it doesn't.
+  const source = decoded.split(':')[0];
+  const sourceDown = result.sources.some((s) => s.source === source && !s.ok);
+  return { event, sourceDown, generatedAt: result.generatedAt };
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { event } = await findEvent((await params).id);
-  if (!event) return { title: 'Événement introuvable — Terrapulse' };
+  const { event, sourceDown } = await findEvent((await params).id);
+  if (!event) {
+    return {
+      title: sourceDown
+        ? 'Source momentanément indisponible — Terrapulse'
+        : 'Événement introuvable — Terrapulse',
+    };
+  }
   return {
     title: `${event.title} — Terrapulse`,
     description: `${HAZARD_NAME[event.hazard]} : position, gravité et sources officielles.`,
@@ -26,7 +37,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function EventPage({ params }: Params) {
-  const { event, generatedAt } = await findEvent((await params).id);
+  const { event, sourceDown, generatedAt } = await findEvent((await params).id);
+  if (!event && sourceDown) return <SourceUnavailable />;
   if (!event) notFound();
   return (
     <EventView

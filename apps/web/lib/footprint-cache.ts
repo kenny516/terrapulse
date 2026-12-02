@@ -17,16 +17,21 @@ const cache = new Map<string, { value: Footprint | null; expires: number }>();
 const inFlight = new Map<string, Promise<Footprint | null>>();
 
 /** Footprint of an event, or null when the source publishes none (USGS, or GDACS failed). */
-export async function getFootprint(event: HazardEvent): Promise<Footprint | null> {
+export function getFootprint(event: HazardEvent): Promise<Footprint | null> {
   const episode = event.metrics?.episode;
-  if (!parseGdacsEventId(event.id) || episode === undefined) return null;
-  const key = `${event.id}#${episode}`;
+  return episode === undefined ? Promise.resolve(null) : getFootprintById(event.id, episode);
+}
+
+/** Same, from the event id and GDACS episode, without loading the event list. */
+export async function getFootprintById(id: string, episode: number): Promise<Footprint | null> {
+  if (!parseGdacsEventId(id) || !Number.isInteger(episode) || episode < 0) return null;
+  const key = `${id}#${episode}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) return hit.value;
 
   let pending = inFlight.get(key);
   if (!pending) {
-    pending = fetchGdacsFootprint(event.id, episode, { timeoutMs: 20_000 })
+    pending = fetchGdacsFootprint(id, episode, { timeoutMs: 20_000 })
       .then((value) => {
         remember(key, value, TTL_MS);
         return value;
