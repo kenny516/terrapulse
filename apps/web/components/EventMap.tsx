@@ -15,7 +15,7 @@ import { addBasemapOverlay, OVERLAY_LAYERS, SKY } from '@/lib/basemap';
 import { describeEvent, hazardIcon, mapTag, SEVERITY } from '@/lib/hazards';
 import { BLUE_MARBLE } from '@/lib/imagery';
 import { loadMapLibre } from '@/lib/maplibre';
-import { GlobeLoader } from './GlobeLoader';
+import { GlobeLoader, type Ping } from './GlobeLoader';
 
 type Feature = EventFeatureCollection['features'][number];
 const RANK = { low: 0, moderate: 1, high: 2 } as const;
@@ -420,7 +420,7 @@ export function EventMap({
           />
         )}
         <section ref={container} className="map" aria-label="Carte des événements" />
-        <GlobeLoader className="stage-loader" done={imagery} />
+        <GlobeLoader className="stage-loader" done={imagery} pings={pingsOf(data)} />
       </div>
       <div className="stage-controls">
         <div className="stage-controls-row">
@@ -510,6 +510,18 @@ export function EventMap({
       </div>
     </>
   );
+}
+
+/** Real events pulsing on the loading globe, most severe first. */
+function pingsOf(data: EventFeatureCollection | null): Ping[] {
+  return (data?.features ?? [])
+    .filter((f) => f.geometry.type === 'Point')
+    .sort((a, b) => RANK[b.properties.severity.level] - RANK[a.properties.severity.level])
+    .slice(0, 14)
+    .map((f) => {
+      const [lon = 0, lat = 0] = f.geometry.type === 'Point' ? f.geometry.coordinates : [];
+      return { lon, lat, color: SEVERITY[f.properties.severity.level].color };
+    });
 }
 
 /** Difference between the theoretical zoom and the one giving the design's globe size. */

@@ -1463,14 +1463,27 @@ tbody tr + tr td {
   position: relative;
   border-radius: 50%;
   pointer-events: none;
+  filter: drop-shadow(0 30px 40px rgba(20, 50, 110, 0.28));
   transition:
     opacity 0.7s ease,
     transform 0.7s ease;
 }
 
-.globe-loader svg {
+.globe-loader:not(:has(canvas[width])) {
+  /* Sphere drawn in CSS for the very first paint, before the canvas takes over. */
+  background: radial-gradient(
+    circle closest-side,
+    #6f95e8 0%,
+    #4c72cc 60%,
+    #2c4fa3 93.5%,
+    transparent 94%
+  );
+}
+
+.globe-loader canvas {
   display: block;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
 }
 
 .globe-loader[data-done="true"] {
@@ -1482,62 +1495,16 @@ tbody tr + tr td {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(560px, 100% - 40px);
+  /* Same globe size as the map (560 px); the canvas is 6 % wider for the atmosphere. */
+  width: calc(min(560px, 100% - 40px) / 0.94);
   aspect-ratio: 1;
   translate: -50% -50%;
   z-index: 1;
 }
 
-.globe-meridian {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: meridian 6s linear infinite;
-}
-
-@keyframes meridian {
-  0% {
-    transform: scaleX(1);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  50% {
-    transform: scaleX(0);
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(-1);
-    opacity: 0;
-  }
-}
-
-.globe-blips circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blip 2.4s ease-in-out infinite;
-}
-
-.globe-blips circle:nth-child(2) {
-  animation-delay: 0.8s;
-}
-
-.globe-blips circle:nth-child(3) {
-  animation-delay: 1.6s;
-}
-
-@keyframes blip {
-  0%,
-  100% {
-    transform: scale(0.6);
-    opacity: 0.4;
-  }
-  50% {
-    transform: scale(1.4);
-    opacity: 1;
-  }
+/* Map labels wait until the loading globe has gone. */
+.stage-map:has(.globe-loader[data-done="false"]) .maplibregl-marker {
+  visibility: hidden;
 }
 
 /* "Connexion aux sources officielles ..." */
@@ -1761,7 +1728,7 @@ tbody tr + tr td {
 
 @media (max-width: 760px) {
   .stage-loader {
-    width: min(340px, 100% - 50px);
+    width: calc(min(340px, 100% - 50px) / 0.94);
     top: calc(50% - 60px);
   }
 
@@ -1777,8 +1744,6 @@ tbody tr + tr td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .globe-meridian,
-  .globe-blips circle,
   .loading-dots span,
   .badge.pending,
   .dot.pending,
