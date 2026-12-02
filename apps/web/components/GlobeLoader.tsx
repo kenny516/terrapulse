@@ -55,13 +55,14 @@ function draw(
   rotation: number,
   time: number,
   pings: Ping[],
+  tilt = TILT,
 ) {
   // Globe radius: 47 % of the canvas, the rest is room for the atmosphere.
   const r = size * 0.47;
   const cx = size / 2;
   const cy = size / 2;
-  const sinTilt = Math.sin(TILT);
-  const cosTilt = Math.cos(TILT);
+  const sinTilt = Math.sin(tilt);
+  const cosTilt = Math.cos(tilt);
   ctx.clearRect(0, 0, size, size);
 
   // Atmosphere: a soft light just outside the edge.
@@ -155,7 +156,10 @@ export function GlobeLoader({
   done = false,
   className = '',
   pings,
+  center,
 }: {
+  /** Fixed view centered on [longitude, latitude] (mini-globe); turning globe otherwise. */
+  center?: [number, number];
   /** Diameter in pixels; leave out to size it with CSS. */
   size?: number;
   done?: boolean;
@@ -165,8 +169,8 @@ export function GlobeLoader({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ pings: pings?.length ? pings : SAMPLE_PINGS, done });
-  state.current = { pings: pings?.length ? pings : SAMPLE_PINGS, done };
+  const state = useRef({ pings: pings?.length ? pings : SAMPLE_PINGS, done, center });
+  state.current = { pings: pings?.length ? pings : SAMPLE_PINGS, done, center };
 
   useEffect(() => {
     const element = canvas.current;
@@ -183,8 +187,10 @@ export function GlobeLoader({
 
     const render = (now: number) => {
       const t = (now - start) / 1000;
-      const rotation = first - (still ? 0 : t * SPEED);
-      if (width > 0) draw(ctx, width, rotation, still ? 0.4 : t, state.current.pings);
+      const fixed = state.current.center;
+      const rotation = fixed ? -fixed[0] * RAD : first - (still ? 0 : t * SPEED);
+      const tilt = fixed ? Math.max(-60, Math.min(60, fixed[1])) * RAD : TILT;
+      if (width > 0) draw(ctx, width, rotation, still ? 0.4 : t, state.current.pings, tilt);
     };
     const resize = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);

@@ -1,0 +1,490 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [80, 16] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Centroid",
+        "polygonlabel": "Centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[85, 10], [84, 11]] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Line_Line_0",
+        "polygonlabel": "HU",
+        "forecast": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[84, 11], [83, 12.5]] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Line_Line_1",
+        "polygonlabel": "HU",
+        "forecast": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[83, 12.5], [82, 14]] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Line_Line_2",
+        "polygonlabel": "HU",
+        "forecast": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "LineString", "coordinates": [[82, 14], [81, 15]] },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Line_Line_3",
+        "polygonlabel": "HU",
+        "forecast": "true"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [85.05, 10.0],
+            [85.0354, 10.0354],
+            [85.0, 10.05],
+            [84.9646, 10.0354],
+            [84.95, 10.0],
+            [84.9646, 9.9646],
+            [85.0, 9.95],
+            [85.0354, 9.9646],
+            [85.05, 10.0]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Polygon_Point_0",
+        "polygonlabel": "31/12 00:00 UTC",
+        "featuretype": "PointRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [84.05, 11.0],
+            [84.0354, 11.0354],
+            [84.0, 11.05],
+            [83.9646, 11.0354],
+            [83.95, 11.0],
+            [83.9646, 10.9646],
+            [84.0, 10.95],
+            [84.0354, 10.9646],
+            [84.05, 11.0]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Polygon_Point_1",
+        "polygonlabel": "31/12 12:00 UTC",
+        "featuretype": "PointRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [83.05, 12.5],
+            [83.0354, 12.5354],
+            [83.0, 12.55],
+            [82.9646, 12.5354],
+            [82.95, 12.5],
+            [82.9646, 12.4646],
+            [83.0, 12.45],
+            [83.0354, 12.4646],
+            [83.05, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Polygon_Point_2",
+        "polygonlabel": "01/01 00:00 UTC",
+        "featuretype": "PointRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [82.05, 14.0],
+            [82.0354, 14.0354],
+            [82.0, 14.05],
+            [81.9646, 14.0354],
+            [81.95, 14.0],
+            [81.9646, 13.9646],
+            [82.0, 13.95],
+            [82.0354, 13.9646],
+            [82.05, 14.0]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Polygon_Point_3",
+        "polygonlabel": "01/01 06:00 UTC",
+        "featuretype": "PointRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [81.05, 15.0],
+            [81.0354, 15.0354],
+            [81.0, 15.05],
+            [80.9646, 15.0354],
+            [80.95, 15.0],
+            [80.9646, 14.9646],
+            [81.0, 14.95],
+            [81.0354, 14.9646],
+            [81.05, 15.0]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Point_Polygon_Point_4",
+        "polygonlabel": "01/01 18:00 UTC",
+        "featuretype": "PointRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [83.8, 12.5],
+            [83.5657, 13.0657],
+            [83.0, 13.3],
+            [82.4343, 13.0657],
+            [82.2, 12.5],
+            [82.4343, 11.9343],
+            [83.0, 11.7],
+            [83.5657, 11.9343],
+            [83.8, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Red",
+        "polygonlabel": "120 km/h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [83.4, 12.5],
+            [83.2828, 12.7828],
+            [83.0, 12.9],
+            [82.7172, 12.7828],
+            [82.6, 12.5],
+            [82.7172, 12.2172],
+            [83.0, 12.1],
+            [83.2828, 12.2172],
+            [83.4, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Red",
+        "polygonlabel": "01/01 06:00",
+        "featuretype": "WindRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [85.5, 12.5],
+            [84.7678, 14.2678],
+            [83.0, 15.0],
+            [81.2322, 14.2678],
+            [80.5, 12.5],
+            [81.2322, 10.7322],
+            [83.0, 10.0],
+            [84.7678, 10.7322],
+            [85.5, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Green",
+        "polygonlabel": "60 km/h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [84.25, 12.5],
+            [83.8839, 13.3839],
+            [83.0, 13.75],
+            [82.1161, 13.3839],
+            [81.75, 12.5],
+            [82.1161, 11.6161],
+            [83.0, 11.25],
+            [83.8839, 11.6161],
+            [84.25, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Green",
+        "polygonlabel": "01/01 06:00",
+        "featuretype": "WindRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [84.5, 12.5],
+            [84.0607, 13.5607],
+            [83.0, 14.0],
+            [81.9393, 13.5607],
+            [81.5, 12.5],
+            [81.9393, 11.4393],
+            [83.0, 11.0],
+            [84.0607, 11.4393],
+            [84.5, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Orange",
+        "polygonlabel": "90 km/h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [83.75, 12.5],
+            [83.5303, 13.0303],
+            [83.0, 13.25],
+            [82.4697, 13.0303],
+            [82.25, 12.5],
+            [82.4697, 11.9697],
+            [83.0, 11.75],
+            [83.5303, 11.9697],
+            [83.75, 12.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Orange",
+        "polygonlabel": "01/01 06:00",
+        "featuretype": "WindRadii"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [82.7, 14.5],
+            [82.3485, 15.3485],
+            [81.5, 15.7],
+            [80.6515, 15.3485],
+            [80.3, 14.5],
+            [80.6515, 13.6515],
+            [81.5, 13.3],
+            [82.3485, 13.6515],
+            [82.7, 14.5]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Cones",
+        "polygonlabel": "Uncertainty Cones"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [80.5, 20.0],
+              [80.3536, 20.3536],
+              [80.0, 20.5],
+              [79.6464, 20.3536],
+              [79.5, 20.0],
+              [79.6464, 19.6464],
+              [80.0, 19.5],
+              [80.3536, 19.6464],
+              [80.5, 20.0]
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "EQ",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_SMPInt_5",
+        "intensity": 5.0,
+        "polygonlabel": "Intensity 5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [81.0, 20.0],
+            [80.7071, 20.7071],
+            [80.0, 21.0],
+            [79.2929, 20.7071],
+            [79.0, 20.0],
+            [79.2929, 19.2929],
+            [80.0, 19.0],
+            [80.7071, 19.2929],
+            [81.0, 20.0]
+          ]
+        ]
+      },
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Circle",
+        "polygonlabel": "100km"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "eventtype": "TC",
+        "eventid": 1001346,
+        "episodeid": 10,
+        "fromdate": "2025-12-30T00:00:00",
+        "todate": "2026-01-01T06:00:00",
+        "Class": "Poly_Broken"
+      }
+    },
+    "not a feature"
+  ]
+}

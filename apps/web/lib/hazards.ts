@@ -1,4 +1,5 @@
 import type { HazardType, SeverityLevel } from 'terrapulse';
+import { COUNTRY_NAMES } from './country-names';
 
 export const HAZARDS: { type: HazardType; label: string; icon: string }[] = [
   { type: 'earthquake', label: 'Séismes', icon: 'M2 12h4l2-6 3 12 3-9 2 3h6' },
@@ -104,6 +105,11 @@ function shortenList(text: string, max = 3): string {
  * Short French label and place of an event, from its source title:
  * "M 6.1 - Off the coast of Sumatra" → { label: "Séisme M 6,1", place: "Off the coast of Sumatra" }.
  */
+/** French name of a country from its ISO 3166-1 alpha-3 code; the code if unknown. */
+export function countryName(iso3: string): string {
+  return COUNTRY_NAMES[iso3] ?? iso3;
+}
+
 export function describeEvent(event: EventProps): { label: string; place: string } {
   const { hazard, title, countries, metrics } = event;
   let label = HAZARD_NAME[hazard];
@@ -117,8 +123,8 @@ export function describeEvent(event: EventProps): { label: string; place: string
   const usgs = / - (.+)$/.exec(title);
   const gdacs = / in (.+)$/i.exec(title);
   if (usgs?.[1]) place = usgs[1];
+  else if (countries?.length) place = shortenList(countries.map(countryName).join(', '));
   else if (gdacs?.[1]) place = shortenList(gdacs[1]);
-  else if (countries?.length) place = shortenList(countries.join(', '));
   else if (!cyclone) place = title;
   return { label, place };
 }

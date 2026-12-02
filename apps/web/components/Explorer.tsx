@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EventFeatureCollection, HazardType, SeverityLevel } from 'terrapulse';
 import {
+  countryName,
   describeEvent,
   FILTER_HAZARDS,
   hazardIcon,
@@ -203,7 +204,12 @@ export function Explorer() {
   const desktopTiles = [
     ...figures,
     ...(countries.length
-      ? [{ label: 'Pays exposés', value: countries.slice(0, 2).join(' · ') }]
+      ? [
+          {
+            label: 'Pays exposés',
+            value: `${countryName(countries[0] ?? '')}${countries.length > 1 ? ` +${countries.length - 1}` : ''}`,
+          },
+        ]
       : []),
   ].slice(0, 3);
   const mobileTiles = highlighted
