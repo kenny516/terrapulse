@@ -36,7 +36,10 @@ export async function getFootprintById(id: string, episode: number): Promise<Foo
         remember(key, value, TTL_MS);
         return value;
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.warn(
+          `[footprint] ${key}: ${error instanceof Error ? error.message : String(error)}`,
+        );
         // Try again in a minute rather than hammering GDACS.
         remember(key, null, 60_000);
         return null;
