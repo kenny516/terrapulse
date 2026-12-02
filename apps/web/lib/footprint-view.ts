@@ -110,10 +110,16 @@ function positionFeatures(footprint: Footprint | null): Feature<Point>[] {
   });
 }
 
-/** The observed path as one line, oldest point first. */
+/**
+ * The observed path as one line, oldest point first. Built from the dated positions:
+ * GDACS lists the track segments newest first, so chaining them would zigzag.
+ */
 export function observedLine(footprint: Footprint | null): [number, number][] {
+  const observed = (footprint?.track?.positions ?? []).filter((p) => !p.forecast);
+  if (observed.length >= 2) return observed.map((p) => [p.lon, p.lat]);
+  // No dated positions: chain the segments, oldest first (reverse of the GDACS order).
   const line: [number, number][] = [];
-  for (const segment of footprint?.track?.observed ?? []) {
+  for (const segment of [...(footprint?.track?.observed ?? [])].reverse()) {
     for (const point of segment) {
       const last = line[line.length - 1];
       if (!last || last[0] !== point[0] || last[1] !== point[1]) line.push(point);
