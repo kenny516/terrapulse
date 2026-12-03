@@ -10,6 +10,17 @@ export {
   parseGdacsEvents,
 } from './connectors/gdacs.js';
 export {
+  type Area,
+  type Footprint,
+  fetchGdacsFootprint,
+  gdacsGeometryUrl,
+  gdacsLabelTime,
+  type LonLat,
+  parseGdacsEventId,
+  parseGdacsGeometry,
+  type TrackPosition,
+} from './connectors/gdacs-footprint.js';
+export {
   earthquakeSeverity,
   fetchUsgs,
   parseUsgsFeed,

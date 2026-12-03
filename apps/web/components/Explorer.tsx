@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EventFeatureCollection, HazardType, SeverityLevel } from 'terrapulse';
 import {
+  countryName,
   describeEvent,
   FILTER_HAZARDS,
   hazardIcon,
@@ -57,6 +58,41 @@ const bySeverity = (a: Feature, b: Feature) =>
 
 const detailHref = (id: string) => `/evenements/${encodeURIComponent(id)}`;
 
+/** What the first load is waiting for, by elapsed seconds (GDACS can take ~20 s). */
+function waitingMessage(seconds: number) {
+  if (seconds < 4) return 'Connexion aux sources officielles';
+  if (seconds < 10) return 'Réception des séismes (USGS) et des alertes (GDACS)';
+  return 'Le GDACS met parfois jusqu’à 20 s à répondre, merci de patienter';
+}
+
+const LOADING_SOURCES = ['USGS', 'GDACS'];
+
+/** Placeholder shapes of the panel while the first data arrives. */
+function DetailSkeleton() {
+  return (
+    <div className="skeleton" aria-hidden="true">
+      <div className="sk-head">
+        <div className="grow">
+          <span className="sk sk-title" />
+          <span className="sk sk-line" />
+        </div>
+        <span className="sk sk-round" />
+      </div>
+      <div className="tiles sk-tiles">
+        <span className="sk sk-tile" />
+        <span className="sk sk-tile" />
+        <span className="sk sk-tile" />
+      </div>
+      <span className="sk sk-line short" />
+      <div className="sk-scale">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className="sk sk-step" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Explorer() {
   const router = useRouter();
   const [data, setData] = useState<EventFeatureCollection | null>(null);
@@ -69,6 +105,8 @@ export function Explorer() {
   const [overlay, setOverlay] = useState(true);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [waited, setWaited] = useState(0);
+  const [retrying, setRetrying] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -88,6 +126,21 @@ export function Explorer() {
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
   }, [load]);
+
+  // Seconds spent on the first load, to explain the wait.
+  const loading = !data && !error;
+  useEffect(() => {
+    if (!loading) return;
+    const started = Date.now();
+    const timer = setInterval(() => setWaited(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  async function retry() {
+    setRetrying(true);
+    await load();
+    setRetrying(false);
+  }
 
   const periodInfo = PERIODS.find((p) => p.id === period) ?? PERIODS[0];
 
@@ -151,7 +204,12 @@ export function Explorer() {
   const desktopTiles = [
     ...figures,
     ...(countries.length
-      ? [{ label: 'Pays exposés', value: countries.slice(0, 2).join(' · ') }]
+      ? [
+          {
+            label: 'Pays exposés',
+            value: `${countryName(countries[0] ?? '')}${countries.length > 1 ? ` +${countries.length - 1}` : ''}`,
+          },
+        ]
       : []),
   ].slice(0, 3);
   const mobileTiles = highlighted
@@ -174,13 +232,20 @@ export function Explorer() {
               <br />
               naturels en cours
             </h1>
-            <p>
-              {data
-                ? `${features.length} événements · ${periodInfo.text}`
-                : error
-                  ? 'Données indisponibles pour le moment'
-                  : 'Chargement…'}
-            </p>
+            {data ? (
+              <p>{`${features.length} événements · ${periodInfo.text}`}</p>
+            ) : error ? (
+              <p>Données indisponibles pour le moment</p>
+            ) : (
+              <p className="loading-line" role="status">
+                <span className="loading-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                {waitingMessage(waited)}
+              </p>
+            )}
           </div>
           <label className="search">
             <span className="sr-only">Rechercher un lieu ou un événement</span>
@@ -214,12 +279,27 @@ export function Explorer() {
                 }}
               >
                 <Icon path={h.icon} size={22} />
-                <span className="badge" aria-hidden="true">
-                  {counts[h.type] ?? 0}
-                </span>
+                {data ? (
+                  <span className="badge" aria-hidden="true">
+                    {counts[h.type] ?? 0}
+                  </span>
+                ) : loading ? (
+                  <span className="badge pending" aria-hidden="true" />
+                ) : null}
               </button>
             ))}
           </div>
+          {!data && (
+            <div className="sources">
+              <span className="sources-title">Sources</span>
+              {LOADING_SOURCES.map((name) => (
+                <span key={name} className="source-pill">
+                  <span className={error ? 'dot ko' : 'dot pending'} />
+                  {name} · {error ? 'sans réponse' : 'connexion…'}
+                </span>
+              ))}
+            </div>
+          )}
           {data && (
             <div className="sources">
               <span className="sources-title">Sources</span>
@@ -348,14 +428,21 @@ export function Explorer() {
                 </div>
               </div>
             </>
+          ) : data ? (
+            <p className="empty-state">Aucun événement pour ces filtres.</p>
+          ) : error ? (
+            <div className="error-state" role="alert">
+              <strong>Les sources ne répondent pas</strong>
+              <p>
+                L’USGS et le GDACS n’ont pas pu être joints. Un nouvel essai est fait
+                automatiquement chaque minute.
+              </p>
+              <button type="button" className="pill dark" onClick={retry} disabled={retrying}>
+                {retrying ? 'Nouvel essai…' : 'Réessayer maintenant'}
+              </button>
+            </div>
           ) : (
-            <p className="empty-state">
-              {data
-                ? 'Aucun événement pour ces filtres.'
-                : error
-                  ? 'Les sources ne répondent pas pour le moment. Nouvel essai dans une minute.'
-                  : 'Chargement des événements…'}
-            </p>
+            <DetailSkeleton />
           )}
         </div>
 
@@ -367,7 +454,19 @@ export function Explorer() {
             <span>Début</span>
             <span className="right">Mise à jour</span>
           </div>
-          <ul>
+          <ul aria-busy={loading}>
+            {loading &&
+              [0, 1, 2, 3, 4].map((i) => (
+                <li key={`sk-${i}`} aria-hidden="true">
+                  <div className="row sk-row" style={{ animationDelay: `${i * 0.08}s` }}>
+                    <span className="sk sk-pill" />
+                    <span className="sk sk-text" />
+                    <span className="sk sk-text" />
+                    <span className="sk sk-text short" />
+                    <span className="sk sk-text short right" />
+                  </div>
+                </li>
+              ))}
             {features.map((f) => {
               const d = describeEvent(f.properties);
               return (

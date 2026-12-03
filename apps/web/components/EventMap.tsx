@@ -15,6 +15,7 @@ import { addBasemapOverlay, OVERLAY_LAYERS, SKY } from '@/lib/basemap';
 import { describeEvent, hazardIcon, mapTag, SEVERITY } from '@/lib/hazards';
 import { BLUE_MARBLE } from '@/lib/imagery';
 import { loadMapLibre } from '@/lib/maplibre';
+import { GlobeLoader, type Ping } from './GlobeLoader';
 
 type Feature = EventFeatureCollection['features'][number];
 const RANK = { low: 0, moderate: 1, high: 2 } as const;
@@ -154,6 +155,8 @@ export function EventMap({
   const ring = useRef<MapLibreMarker | null>(null);
   const tags = useRef<MapLibreMarker[]>([]);
   const [ready, setReady] = useState(false);
+  /** True once the first satellite tiles are drawn: the drawn globe then fades out. */
+  const [imagery, setImagery] = useState(false);
   const [diameter, setDiameter] = useState(560);
   const [projection, setProjection] = useState<'globe' | 'mercator'>('globe');
   const callbacks = useRef({ onSelect, onOpen });
@@ -180,6 +183,12 @@ export function EventMap({
       });
       instance.setPadding(padding());
       map.current = instance;
+      // Hide the drawn globe once the imagery is on screen (or after 15 s at worst).
+      const fallback = setTimeout(() => setImagery(true), 15_000);
+      instance.once('idle', () => {
+        clearTimeout(fallback);
+        setImagery(true);
+      });
 
       // Black label of the highlighted event; a click opens its detail view.
       const button = document.createElement('button');
@@ -203,7 +212,9 @@ export function EventMap({
       pulse.setAttribute('aria-hidden', 'true');
       ring.current = new Marker({ element: pulse, opacityWhenCovered: '0' });
 
-      instance.on('load', () => {
+      // 'style.load' comes as soon as the style is parsed, whereas 'load' waits for
+      // every satellite tile: the globe size and the events must not wait for the imagery.
+      instance.once('style.load', () => {
         calibrate(instance);
         const size = dotSizes();
         const radius = (d: number) => d / 2 - size.border;
@@ -409,6 +420,7 @@ export function EventMap({
           />
         )}
         <section ref={container} className="map" aria-label="Carte des événements" />
+        <GlobeLoader className="stage-loader" done={imagery} pings={pingsOf(data)} />
       </div>
       <div className="stage-controls">
         <div className="stage-controls-row">
@@ -498,6 +510,18 @@ export function EventMap({
       </div>
     </>
   );
+}
+
+/** Real events pulsing on the loading globe, most severe first. */
+function pingsOf(data: EventFeatureCollection | null): Ping[] {
+  return (data?.features ?? [])
+    .filter((f) => f.geometry.type === 'Point')
+    .sort((a, b) => RANK[b.properties.severity.level] - RANK[a.properties.severity.level])
+    .slice(0, 14)
+    .map((f) => {
+      const [lon = 0, lat = 0] = f.geometry.type === 'Point' ? f.geometry.coordinates : [];
+      return { lon, lat, color: SEVERITY[f.properties.severity.level].color };
+    });
 }
 
 /** Difference between the theoretical zoom and the one giving the design's globe size. */
