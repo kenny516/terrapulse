@@ -1,12 +1,25 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { SITE_URL } from '@/lib/site-url';
 import './globals.css';
 
+const DESCRIPTION =
+  'Séismes, cyclones, volcans, inondations : carte mondiale en temps réel à partir des sources officielles (USGS, GDACS).';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Terrapulse — événements naturels en cours',
-  description:
-    'Séismes, cyclones, volcans, inondations : carte mondiale en temps réel à partir des sources officielles (USGS, GDACS).',
+  description: DESCRIPTION,
+  applicationName: 'Terrapulse',
+  openGraph: {
+    type: 'website',
+    siteName: 'Terrapulse',
+    locale: 'fr_FR',
+    title: 'Terrapulse — événements naturels en cours',
+    description: DESCRIPTION,
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = { themeColor: '#C0D5FF' };
