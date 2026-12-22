@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { EventView } from '@/components/EventView';
 import { SourceUnavailable } from '@/components/SourceUnavailable';
 import { getEvents } from '@/lib/events-cache';
-import { HAZARD_NAME } from '@/lib/hazards';
+import { describeEvent, HAZARD_NAME } from '@/lib/hazards';
 import { latestCompleteDay } from '@/lib/imagery';
 
 export const revalidate = 60;
 export const maxDuration = 30;
+
+const SEVERITY_WORD = { low: 'faible', moderate: 'modérée', high: 'élevée' } as const;
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -30,9 +32,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         : 'Événement introuvable — Terrapulse',
     };
   }
+  const { label, place } = describeEvent(event);
+  const title = place ? `${label}, ${place}` : label;
+  const description = `${HAZARD_NAME[event.hazard]}, gravité ${SEVERITY_WORD[event.severity.level]} : position, chiffres clés et sources officielles.`;
   return {
-    title: `${event.title} — Terrapulse`,
-    description: `${HAZARD_NAME[event.hazard]} : position, gravité et sources officielles.`,
+    title: `${title} — Terrapulse`,
+    description,
+    alternates: { canonical: `/evenements/${encodeURIComponent(event.id)}` },
+    openGraph: { type: 'article', title, description, siteName: 'Terrapulse', locale: 'fr_FR' },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
