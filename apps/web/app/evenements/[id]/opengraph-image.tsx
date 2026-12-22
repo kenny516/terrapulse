@@ -94,8 +94,15 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     .filter((fig) => !label.includes(fig.value))
     .slice(0, 3);
   const sources = event.sources.map((s) => SOURCE_NAME[s.source] ?? s.source).join(', ');
+  // An earthquake is over as soon as it happens: its status says nothing useful.
   const status =
-    event.status === 'ended' ? 'Terminé' : event.status === 'ongoing' ? 'En cours' : null;
+    event.hazard === 'earthquake'
+      ? null
+      : event.status === 'ended'
+        ? 'Terminé'
+        : event.status === 'ongoing'
+          ? 'En cours'
+          : null;
   const globe = globeDataUrl({
     size: 640,
     center: anchor(event),

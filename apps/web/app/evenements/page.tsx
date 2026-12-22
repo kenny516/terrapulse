@@ -128,7 +128,10 @@ export default async function EventsPage({ searchParams }: Props) {
                       </td>
                       <td className="cell-title">
                         <Link href={`/evenements/${encodeURIComponent(e.id)}`}>{d.label}</Link>
-                        {e.status === 'ended' && <span className="ended">Terminé</span>}
+                        {/* An earthquake is over as soon as it happens: the tag only helps for lasting events. */}
+                        {e.status === 'ended' && e.hazard !== 'earthquake' && (
+                          <span className="ended">Terminé</span>
+                        )}
                       </td>
                       <td className="cell-place">{d.place}</td>
                       <td className="cell-type muted">{HAZARD_NAME[e.hazard]}</td>
